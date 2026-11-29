@@ -20,10 +20,14 @@ pytestmark = [pytest.mark.unit]
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
+# Every spelling of the module that Ansible accepts for get_url.
+GET_URL_KEYS = ("ansible.builtin.get_url", "ansible.legacy.get_url", "get_url")
+
 
 def _task_lists():
     """Yield (path, list-of-task-dicts) for every role tasks file and playbook."""
     targets = sorted((REPO_ROOT / "roles").glob("*/tasks/*.yml"))
+    targets += sorted((REPO_ROOT / "roles").glob("*/handlers/*.yml"))
     targets += sorted((REPO_ROOT / "playbooks").glob("*.yml"))
     site = REPO_ROOT / "site.yml"
     if site.is_file():
@@ -60,7 +64,10 @@ def _all_get_urls():
     found = []
     for path, tasks in _task_lists():
         for task in _iter_tasks(tasks):
-            params = task.get("ansible.builtin.get_url")
+            params = next(
+                (task[k] for k in GET_URL_KEYS if k in task),
+                None,
+            )
             if isinstance(params, dict):
                 found.append((path, task.get("name", "<unnamed>"), params))
     return found
