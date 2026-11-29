@@ -29,6 +29,9 @@
     mode: '0644'
     force: false
     checksum: sha256:1500c1f56fa9e26b9b8f42452a553675796ade0807cdce11975eb98170b3a570
+    # 🛡️ Sentinel: get_url has no default socket timeout; bound the wait so a
+    # stalled connection fails instead of hanging the run forever.
+    timeout: 300
 
 - name: Get APT architecture
   # dpkg --print-architecture reports the Debian userspace/ABI (e.g. armhf on a
