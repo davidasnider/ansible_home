@@ -28,8 +28,9 @@
     dest: /etc/apt/keyrings/docker.asc
     mode: '0644'
     force: false
-    # 🛡️ Sentinel: get_url has no default socket timeout; bound the wait so a
-    # stalled connection to download.docker.com cannot hang the playbook forever.
+    # 🛡️ Sentinel: make the socket idle timeout explicit (get_url's built-in
+    # default is 10s). This widens tolerance for slow links; like any socket
+    # timeout it bounds silence between reads, not total transfer time.
     timeout: 300
     checksum: sha256:1500c1f56fa9e26b9b8f42452a553675796ade0807cdce11975eb98170b3a570
 

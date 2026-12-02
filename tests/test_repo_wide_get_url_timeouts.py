@@ -1,8 +1,9 @@
 """Static guard: every ansible.builtin.get_url in the repo must set a positive timeout.
 
-ansible.builtin.get_url has no default socket timeout: without an explicit
-`timeout:` a stalled connection to the remote host (or any on-path interference)
-hangs the whole playbook run forever, with no failure path and no retry.
+ansible.builtin.get_url has a 10-second default *socket* (idle) timeout, so this
+guard makes that bound explicit on every fetch and keeps it positive. A socket
+timeout is an idle window between reads, not a total-transfer cap: it bounds silent
+connections but cannot bound slow trickle transfers.
 
 tests/test_get_url_timeouts.py only scans the three workstation task files; this
 guard walks every role tasks file and playbook, so a get_url added anywhere else
@@ -83,7 +84,7 @@ def test_known_get_url_downloads_are_found():
 
 
 def test_every_get_url_has_a_positive_timeout():
-    """A get_url without `timeout:` can hang the run forever; require a positive one."""
+    """Every get_url (any module spelling, incl. handlers) must set an explicit positive timeout."""
     offenders = []
     for path, name, params in _all_get_urls():
         timeout = params.get("timeout")
