@@ -69,8 +69,12 @@ def _all_get_urls():
                 (task[k] for k in GET_URL_KEYS if k in task),
                 None,
             )
-            if isinstance(params, dict):
-                found.append((path, task.get("name", "<unnamed>"), params))
+            if params is None:
+                continue
+            if not isinstance(params, dict):
+                # Free-form string params: force a failure (no parsed timeout key).
+                params = {"__unparsed__": params}
+            found.append((path, task.get("name", "<unnamed>"), params))
     return found
 
 
