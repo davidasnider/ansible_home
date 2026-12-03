@@ -57,3 +57,7 @@
 ## 2026-10-26 - Conditional Verification Tasks
 **Learning:** Verification tasks within installation blocks that lack conditional guards (`when`) run on every playbook execution, even when the software check confirmed the application is already installed.
 **Action:** Always add the same `when` condition to post-install verification tasks as used for installation steps to avoid redundant subshell execution on idempotent runs.
+
+## 2026-12-03 - is-changed guards fail ansible-lint no-handler
+**Learning:** The repo's `.ansible-lint` explicitly enables the `no-handler` rule (production profile), so guarding a task with `when: <registered_task> is changed` fails lint, and skip comments are not an option. Functionally the pattern works (a *skipped* task's register still stores `changed: False`, verified on Ansible 2.20) — it is only lint-rejected.
+**Action:** For conditional verifications in this repo, use the merged #259 Pulumi shape instead: a cheap pre-install `which <tool>` command task (register, failed_when/changed_when false) plus an rc-based `when` guard on the verification task.
