@@ -43,8 +43,6 @@ ansible_home/
 │   ├── nut_server/            # NUT UPS server (bedroom-pi)
 │   ├── raspberry_pi/          # Raspberry Pi baseline configuration
 │   └── workstation/            # Core workstation configuration role
-│       ├── handlers/
-│       │   └── main.yml        # Event handlers
 │       └── tasks/
 │           ├── main.yml                 # Role entry point (OS detection)
 │           ├── local-linux.yml          # Linux-specific task entry point
