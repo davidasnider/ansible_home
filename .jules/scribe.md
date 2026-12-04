@@ -9,3 +9,14 @@ upgrade, making good cross-evidence for version claims. The README's macOS "Pyth
 the Makefile's own `sys.version_info >= (3, 11)` guard in dev-setup, so it was left as-is despite
 `requires-python = ">=3.12"` — only flag it if the Makefile itself is considered wrong, since docs
 should describe what `make dev-setup` actually does.
+## 2026-12-04 - Fixed nonexistent molecule make targets in CLAUDE.md
+**Learning:** The Makefile (root) has NO molecule targets at all — only dev-setup, test,
+test-all, test-lint, test-syntax, test-pytest, check-updates, cleanup, clean-test. The only
+molecule scenario is `default` (docker driver, ubuntu:22.04) at
+roles/workstation/molecule/default; run via `cd roles/workstation && uv run molecule test -s
+default` (molecule is in the dev group). docs/TESTING.md and docs/PR_APPROVAL_PROCESS.md also
+reference dead targets (`test-molecule-scenario`, `molecule-create/-converge/-verify/-destroy`,
+`test-coverage`) and TESTING.md's scenario tree + pytest addopts block don't match pyproject.toml —
+left as findings. AGENTS.md's "Key Files" lists top-level `molecule/` but it lives under
+roles/workstation/. CLAUDE.md's "Full Docker testing"/"Everything + coverage" descriptions of
+`make test`/`test-all` are also overstated (no Docker, no coverage in the Makefile).

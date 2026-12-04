@@ -26,11 +26,12 @@ make test-all           # 🔴 10-15min - Everything + coverage
 
 ### Individual Scenarios
 
+Only the `default` Molecule scenario exists (Docker, Ubuntu 22.04), under
+`roles/workstation/molecule/`. There are no molecule targets in the `Makefile`,
+so run it directly:
+
 ```bash
-make molecule-test-default       # Docker: Basic functionality
-make molecule-test-linux         # Docker: Linux-specific
-make molecule-test-idempotence   # Docker: Idempotency validation
-make molecule-test-macos-utm     # UTM VM: macOS native (local only)
+cd roles/workstation && uv run molecule test -s default   # Docker: converge + idempotence check
 ```
 
 ## When to Test
