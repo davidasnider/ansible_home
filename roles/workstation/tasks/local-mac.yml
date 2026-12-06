@@ -64,12 +64,13 @@
          or (not workstation_brew_update_stat.stat.exists) }}
 
 - name: Add Homebrew taps
+  # ⚡ Bolt: homebrew_tap accepts a list of taps, so pass both in one task
+  # instead of looping one module invocation per tap.
   community.general.homebrew_tap:
-    name: "{{ item }}"
+    name:
+      - anomalyco/tap
+      - steipete/tap
     state: present
-  loop:
-    - anomalyco/tap
-    - steipete/tap
   register: workstation_homebrew_tap_result
   retries: 3
   delay: 5

@@ -61,3 +61,7 @@
 ## 2026-12-03 - is-changed guards fail ansible-lint no-handler
 **Learning:** The repo's `.ansible-lint` explicitly enables the `no-handler` rule (production profile), so guarding a task with `when: <registered_task> is changed` fails lint, and skip comments are not an option. Functionally the pattern works (a *skipped* task's register still stores `changed: False`, verified on Ansible 2.20) — it is only lint-rejected.
 **Action:** For conditional verifications in this repo, use the merged #259 Pulumi shape instead: a cheap pre-install `which <tool>` command task (register, failed_when/changed_when false) plus an rc-based `when` guard on the verification task.
+
+## 2026-12-06 - homebrew_tap accepts a list of taps
+**Learning:** `community.general.homebrew_tap` takes a list for its `name` parameter, so task loops over taps are unnecessary per-item module invocations. Note the repo previously rejected consolidating the separate `brew trust` shell loop (#193/#197), but tap *addition* via the module was not covered.
+**Action:** When a community.general collection module's parameter is list-typed (homebrew_tap, homebrew, apt), pass the whole list in one task instead of looping.
