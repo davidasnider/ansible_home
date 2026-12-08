@@ -116,6 +116,15 @@ uv run ansible-playbook -i inventory/hosts.yml --limit raspberry_pis site.yml
 
 The sudo password is read from the 1Password item `Raspberry Pi Sudo` (field `password`) in the `pre_tasks` of `playbooks/raspberry_pis.yml`, so you must be signed in to 1Password (`op signin` or the desktop app integration) and no `--ask-become-pass` is needed.
 
+> **Note: SSH host key verification.** `ansible.cfg` sets `host_key_checking = True`, so the first connection to a networked host (e.g. `giro` or `bedroom-pi`) fails until its SSH host key is in your `~/.ssh/known_hosts`. Populate it once per host before the first run:
+>
+> ```bash
+> ssh-keyscan -H giro.thesniderpad.com >> ~/.ssh/known_hosts
+> ssh-keyscan -H bedroom-pi.thesniderpad.com >> ~/.ssh/known_hosts
+> ```
+>
+> If a host key ever changes (e.g. after an OS reinstall), remove the stale entry with `ssh-keygen -R <hostname>` and re-run `ssh-keyscan`.
+
 ## Detailed Setup Process
 
 ### macOS (`make dev-setup`)
@@ -642,6 +651,20 @@ opload
 # Run the playbook with an interactive become password prompt
 uv run ansible-playbook -i inventory/hosts.yml site.yml --ask-become-pass
 ```
+
+#### SSH Host Key Verification Failed
+If a run against `giro` or `bedroom-pi` fails with a host key error (`Host key verification failed` or `REMOTE HOST IDENTIFICATION HAS CHANGED`):
+
+```bash
+# First contact: add the host key to known_hosts
+ssh-keyscan -H giro.thesniderpad.com >> ~/.ssh/known_hosts
+
+# Key changed (e.g. OS reinstall): remove the stale entry, then re-scan
+ssh-keygen -R giro.thesniderpad.com
+ssh-keyscan -H giro.thesniderpad.com >> ~/.ssh/known_hosts
+```
+
+This check is intentional: `ansible.cfg` keeps `host_key_checking = True` so a man-in-the-middle cannot impersonate the managed hosts and capture the become password. Never disable it.
 
 #### Permission Denied Errors
 ```bash
