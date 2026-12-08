@@ -23,7 +23,9 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 ANSIBLE_CFG = REPO_ROOT / "ansible.cfg"
 
 # Values that mean "do not verify the remote host key".
-UNSAFE_VALUES = {"0", "off", "false", "no"}
+# Covers every falsy spelling Ansible's boolean parser accepts, including the
+# single-letter and float forms ("n", "f", "0.0").
+UNSAFE_VALUES = {"0", "0.0", "off", "false", "f", "no", "n"}
 
 # Where Ansible reads the setting from: [defaults] or, with lower precedence,
 # [ssh_connection]. Both are checked so a re-enabled copy anywhere is caught.
