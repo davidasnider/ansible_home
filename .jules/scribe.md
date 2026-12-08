@@ -20,3 +20,10 @@ reference dead targets (`test-molecule-scenario`, `molecule-create/-converge/-ve
 left as findings. AGENTS.md's "Key Files" lists top-level `molecule/` but it lives under
 roles/workstation/. CLAUDE.md's "Full Docker testing"/"Everything + coverage" descriptions of
 `make test`/`test-all` are also overstated (no Docker, no coverage in the Makefile).
+
+## 2026-12-08 - Replaced dead molecule make targets in docs/TESTING.md
+**Learning:** `docs/TESTING.md` still advertises four molecule scenarios (`default`, `linux`,
+`idempotence`, `macos`) and a scenario tree with `tests/test_default.py`; the repo only has
+`roles/workstation/molecule/default/{molecule.yml,converge.yml,prepare.yml}` plus
+`Dockerfile.base`. The pytest config block in TESTING.md is also stale (real addopts are
+`--strict-markers --strict-config --verbose`, no coverage/html options). Both left as findings.
