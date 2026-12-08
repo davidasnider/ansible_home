@@ -27,6 +27,11 @@ ANSIBLE_CFG = REPO_ROOT / "ansible.cfg"
 # single-letter and float forms ("n", "f", "0.0").
 UNSAFE_VALUES = {"0", "0.0", "off", "false", "f", "no", "n"}
 
+# Values that mean "verify the remote host key". Covers every truthy spelling
+# Ansible's boolean parser accepts, so safe equivalents like "yes" or "1"
+# are not rejected with a misleading message.
+SAFE_VALUES = {"true", "yes", "on", "1", "t", "y", "1.0"}
+
 # Where Ansible reads the setting from: [defaults] or, with lower precedence,
 # [ssh_connection]. Both are checked so a re-enabled copy anywhere is caught.
 SECTIONS = ("defaults", "ssh_connection")
@@ -62,8 +67,8 @@ def test_host_key_checking_is_explicitly_enabled():
     """The repo relies on host key checking, so state it rather than leaving it implicit."""
     parser = _read_cfg()
     value = (parser.get("defaults", "host_key_checking", fallback="") or "").split("#", 1)[0].strip().lower()
-    assert value == "true", (
-        f"[defaults] host_key_checking must be explicitly 'True'; got {value!r}. "
+    assert value in SAFE_VALUES, (
+        f"[defaults] host_key_checking must be explicitly enabled (e.g. 'True'); got {value!r}. "
         f"An unset value depends on the Ansible default, which a future release or "
         f"a user-level ~/.ansible.cfg could change."
     )
