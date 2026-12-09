@@ -50,28 +50,28 @@ make test
 make test-all
 ```
 
-### Individual Test Scenarios
+### Molecule Scenarios
+The only scenario is `default`, and it lives under the role it tests. Molecule has no
+`make` targets, so run it from the role directory:
 ```bash
-# Test specific scenario
-make test-molecule-scenario SCENARIO=default
-make test-molecule-scenario SCENARIO=linux
-make test-molecule-scenario SCENARIO=idempotence
-make test-molecule-scenario SCENARIO=macos
+cd roles/workstation
+uv run molecule test -s default
 ```
 
 ### Manual Molecule Commands
+Run these from `roles/workstation` as well:
 ```bash
 # Create test environment
-make molecule-create
+uv run molecule create -s default
 
 # Run playbook
-make molecule-converge
+uv run molecule converge -s default
 
 # Run tests
-make molecule-verify
+uv run molecule verify -s default
 
 # Destroy test environment
-make molecule-destroy
+uv run molecule destroy -s default
 ```
 
 ### Coverage Testing
