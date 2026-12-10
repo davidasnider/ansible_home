@@ -65,3 +65,7 @@
 ## 2026-12-06 - homebrew_tap accepts a list of taps
 **Learning:** `community.general.homebrew_tap` takes a list for its `name` parameter, so task loops over taps are unnecessary per-item module invocations. Note the repo previously rejected consolidating the separate `brew trust` shell loop (#193/#197), but tap *addition* via the module was not covered.
 **Action:** When a community.general collection module's parameter is list-typed (homebrew_tap, homebrew, apt), pass the whole list in one task instead of looping.
+
+## 2026-12-09 - Play-level gather_subset is fair game (unlike the rejected dpkg PRs)
+**Learning:** The owner-rejected "architecture fact gathering" PRs (#215/#226) were about replacing `dpkg --print-architecture` commands in roles/docker and local-linux-packages — not about play-level `gather_subset`. Restricting a play that reads only one fact (`playbooks/secrets.yml` read only `ansible_facts['system']`) to `gather_subset: [min]` is a different, accepted-territory change; the min subset includes the platform collector that provides `system`. Note ansible-lint's schema requires `gather_subset` to be a YAML list, not a bare scalar.
+**Action:** For plays that only need OS/system info, use `gather_subset: [min]` instead of a full gather; this is distinct from the rejected dpkg/architecture work.

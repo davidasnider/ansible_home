@@ -258,3 +258,13 @@ def test_unresolved_op_refs_fail_loudly(tmp_path):
     result, _ = _run_secrets_play(tmp_path, {}, [], fetch_enabled=True, stub_script=STUB_OP_PASSTHROUGH)
     assert result.returncode != 0, f"play should fail on unresolved refs\nstdout:\n{result.stdout}"
     assert "Verify every secret was resolved" in result.stdout + result.stderr
+
+
+def test_secrets_play_gathers_only_minimal_facts():
+    """The secrets play reads only ansible_facts['system'], so it must not run
+    a full fact gather on every site.yml invocation."""
+    plays = yaml.safe_load(SECRETS_PLAYBOOK.read_text())
+    secrets_plays = [p for p in plays if "localhost" in (p.get("hosts") or "")]
+    assert secrets_plays, "no localhost play found in secrets.yml"
+    for play in secrets_plays:
+        assert "min" in (play.get("gather_subset") or []), play.get("name")
