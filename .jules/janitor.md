@@ -7,3 +7,6 @@
 
 ## 2026-12-08 - Removed empty MOLECULE_SETUP.md placeholder
 **Learning:** roles/workstation/MOLECULE_SETUP.md was a 0-byte file since the initial commit (#12/#70 era), never referenced by any playbook, role or doc; deleted 2026-12-08. Also noted for future runs: the zsh copy tasks in local-mac.yml (lines ~281-290) and local-linux-shell.yml (~84-93) reference src files (zshrc-mac, zshenv-linux, ...) but roles/workstation has no files/ directory — those tasks would fail at runtime. That is a missing-content bug, not dead code, so it was left alone; flag it to whoever does fixes.
+
+## 2026-12-12 - Removed empty src/steel_mountain_ansible package
+**Learning:** src/steel_mountain_ansible/__init__.py was a 0-byte file since the initial scaffold; nothing imports it and pyproject sets [tool.uv] package = false, so the project is never built/installed as a package. Deleted 2026-12-12 along with its README directory-tree entry (the only reference). Note: deleting lines from README.md shifts line numbers in .secrets.baseline — the detect-secrets hook auto-updates it; `git add .secrets.baseline` then re-run pre-commit to pass. Everything else checked this run is live: all task includes, defaults vars in the five roles, both handlers, secrets_* facts, and check_updates.py functions (used by tests + Makefile).

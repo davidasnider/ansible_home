@@ -53,8 +53,6 @@ ansible_home/
 │           ├── 1password-security.yml   # 1Password security enhancements
 │           ├── gemini-setup.yml         # Gemini prompt setup
 │           ├── zshrc-linux              # Linux zsh configuration template
-├── src/
-│   └── steel_mountain_ansible/    # Python package structure
 └── tests/                     # Test files
 ```
 
