@@ -59,7 +59,9 @@
 
 - name: Setup NUT UPS Servers
   hosts: nut_servers
-  gather_facts: true
+  # ⚡ Bolt: the nut_server role never reads ansible_facts (tasks, handlers and
+  # defaults were checked), so skip the full fact-gather round trip to the Pi.
+  gather_facts: false
   become: true
 
   roles:
