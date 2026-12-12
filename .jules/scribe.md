@@ -27,3 +27,11 @@ roles/workstation/. CLAUDE.md's "Full Docker testing"/"Everything + coverage" de
 `roles/workstation/molecule/default/{molecule.yml,converge.yml,prepare.yml}` plus
 `Dockerfile.base`. The pytest config block in TESTING.md is also stale (real addopts are
 `--strict-markers --strict-config --verbose`, no coverage/html options). Both left as findings.
+
+## 2026-12-12 - Fixed stale top-level molecule/ entry in AGENTS.md
+**Learning:** AGENTS.md "Key Files" listed a top-level `molecule/` directory; the only one is
+`roles/workstation/molecule/`. Fixed. Still open (findings): docs/1PASSWORD_SECURITY.md references
+nonexistent scenario test files (`roles/workstation/molecule/{macos,linux}/tests/`);
+docs/PR_APPROVAL_PROCESS.md line 190 uses dead target `make test-molecule-scenario`;
+docs/UTM_MACOS_SETUP.md references dead targets `molecule-test-macos-utm`/`molecule-test-macos`;
+docs/TESTING.md pytest addopts block still stale.
