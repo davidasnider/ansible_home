@@ -63,4 +63,4 @@ To enable GitHub integration with the Claude agent, you may need to set up the G
 - **`inventory/`**: Contains the Ansible inventory files.
 - **`playbooks/`**: Contains the main Ansible playbooks.
 - **`roles/`**: Contains all Ansible roles, where the main configuration tasks are defined.
-- **`molecule/`**: Contains Molecule testing configurations within each role.
+- **`roles/workstation/molecule/`**: Contains the Molecule testing configuration (currently only for the `workstation` role).
