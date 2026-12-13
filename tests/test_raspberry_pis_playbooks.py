@@ -8,6 +8,7 @@ invariant so a future task that needs facts re-enables gathering deliberately.
 Run with: uv run pytest tests/test_raspberry_pis_playbooks.py
 """
 
+import re
 from pathlib import Path
 
 import yaml
@@ -32,9 +33,13 @@ def test_nut_servers_play_does_not_gather_facts():
 def test_nut_server_role_reads_no_ansible_facts():
     # If this fails, the play above must set gather_facts back to true (or a
     # minimal gather_subset) before the role's tasks can resolve their facts.
+    fact_re = re.compile(
+        r"ansible_facts|ansible_(os_family|distribution\w*|architecture|hostname|fqdn|"
+        r"default_ipv4|pkg_mgr|service_mgr|machine|kernel|date_time|env|user_id)\b"
+    )
     offenders = []
-    for path in sorted(NUT_SERVER_ROLE.rglob("*.yml")):
-        if "ansible_facts" in path.read_text():
+    for path in sorted(p for p in NUT_SERVER_ROLE.rglob("*") if p.is_file()):
+        if fact_re.search(path.read_text(errors="replace")):
             offenders.append(str(path.relative_to(REPO_ROOT)))
     assert not offenders, (
         f"nut_server files reference ansible_facts but the play skips fact "
