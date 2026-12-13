@@ -69,3 +69,7 @@
 ## 2026-12-09 - Play-level gather_subset is fair game (unlike the rejected dpkg PRs)
 **Learning:** The owner-rejected "architecture fact gathering" PRs (#215/#226) were about replacing `dpkg --print-architecture` commands in roles/docker and local-linux-packages — not about play-level `gather_subset`. Restricting a play that reads only one fact (`playbooks/secrets.yml` read only `ansible_facts['system']`) to `gather_subset: [min]` is a different, accepted-territory change; the min subset includes the platform collector that provides `system`. Note ansible-lint's schema requires `gather_subset` to be a YAML list, not a bare scalar.
 **Action:** For plays that only need OS/system info, use `gather_subset: [min]` instead of a full gather; this is distinct from the rejected dpkg/architecture work.
+
+## 2026-12-12 - gather_facts: false for fact-free plays
+**Learning:** The "Setup NUT UPS Servers" play gathered full facts over SSH to a Raspberry Pi, but the nut_server role (tasks, handlers, defaults) never reads ansible_facts. Setting `gather_facts: false` removes the whole fact-gather round trip; the first play in the same file already proves connection/become works without facts on those hosts. Contrast: the home_assistant_nodes play must keep gathering because roles/docker uses `ansible_facts.distribution_release`.
+**Action:** Before touching play-level gathering, grep the role for `ansible_facts`; if a role reads none, prefer `gather_facts: false` over a subset. Pin the invariant with a static test (see tests/test_raspberry_pis_playbooks.py).
