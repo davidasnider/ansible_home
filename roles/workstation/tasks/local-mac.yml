@@ -86,6 +86,12 @@
   changed_when: false
   failed_when: false
 
+- name: Check if gh is already installed
+  ansible.builtin.command: which gh
+  register: workstation_gh_check_mac
+  failed_when: false
+  changed_when: false
+
 - name: Update Homebrew and install packages
   community.general.homebrew:
     name:
@@ -123,6 +129,9 @@
   retries: 3
   delay: 5
   until: workstation_gh_version_check.rc == 0
+  # ⚡ Bolt: Skip redundant gh verification when gh is already installed (on PATH),
+  # matching the Linux workstation pattern; it still verifies right after a fresh install.
+  when: workstation_gh_check_mac.rc != 0
 
 - name: Debug Homebrew packages installation check
   ansible.builtin.debug:

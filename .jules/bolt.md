@@ -73,3 +73,7 @@
 ## 2026-12-12 - gather_facts: false for fact-free plays
 **Learning:** The "Setup NUT UPS Servers" play gathered full facts over SSH to a Raspberry Pi, but the nut_server role (tasks, handlers, defaults) never reads ansible_facts. Setting `gather_facts: false` removes the whole fact-gather round trip; the first play in the same file already proves connection/become works without facts on those hosts. Contrast: the home_assistant_nodes play must keep gathering because roles/docker uses `ansible_facts.distribution_release`.
 **Action:** Before touching play-level gathering, grep the role for `ansible_facts`; if a role reads none, prefer `gather_facts: false` over a subset. Pin the invariant with a static test (see tests/test_raspberry_pis_playbooks.py).
+
+## 2026-12-15 - Mac gh verification guard (complement to #320)
+**Learning:** The accepted Linux fix (#320) only covered `roles/workstation/tasks/local-linux-packages.yml`; the Mac path in `local-mac.yml` still ran an unguarded `gh --version` after the bulk homebrew install. The same pre-check + rc-guard pattern now applies there (pinned by tests/test_mac_workstation_tasks.py). The Linux `op --version` verification inside the 1Password block (guarded only by `workstation_optimized_base_check`) is another un-guarded verification left for a future run.
+**Action:** When applying an accepted pattern to one platform/file, check the sibling file for the same redundancy — but only do ONE per run.
