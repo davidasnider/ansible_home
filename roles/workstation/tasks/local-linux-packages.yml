@@ -120,7 +120,6 @@
         cmd: bash "{{ workstation_pulumi_tmpdir.path }}/install.sh"
         executable: /bin/bash
       when: workstation_pulumi_check.rc != 0 and not workstation_optimized_base_check.stat.exists
-      register: workstation_pulumi_install_result
       changed_when: false
 
     - name: Verify Pulumi installation
@@ -176,7 +175,6 @@
         # 🛡️ Sentinel: bounded wait so a stalled connection fails instead of
         # hanging the playbook forever (get_url has no default timeout).
         timeout: 300
-      register: workstation_gpg_key_download
       when: not workstation_gpg_keyring_exists.stat.exists
       changed_when: false
       retries: 3
@@ -196,7 +194,6 @@
       when: not workstation_gpg_keyring_exists.stat.exists
       args:
         creates: /usr/share/keyrings/1password-archive-keyring.gpg
-      register: workstation_gpg_import_result
       changed_when: false
 
     - name: Validate GPG keyring file permissions
@@ -262,7 +259,6 @@
       ansible.builtin.file:
         path: "{{ workstation_1password_tmpdir.path }}"
         state: absent
-      register: workstation_cleanup_result
       changed_when: false
       when: workstation_1password_tmpdir is defined and workstation_1password_tmpdir.path is defined
 
