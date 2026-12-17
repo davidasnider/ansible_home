@@ -153,17 +153,16 @@ The `.github/workflows/dependency-check.yml` workflow:
 [tool.pytest.ini_options]
 testpaths = ["roles/workstation/molecule", "tests"]
 addopts = [
-    "--cov=roles",
-    "--cov-report=html",
-    "--cov-report=xml",
-    "--html=reports/pytest_report.html"
+    "--strict-markers",
+    "--strict-config",
+    "--verbose"
 ]
 ```
 
 ### Coverage Configuration
 - **Source**: `roles/` directory
 - **Exclude**: Test files, cache directories
-- **Reports**: HTML, XML, and terminal output
+- **Reports**: Terminal output (no HTML/XML coverage plugins are installed)
 
 ## Writing New Tests
 

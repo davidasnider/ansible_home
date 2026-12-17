@@ -35,3 +35,14 @@ nonexistent scenario test files (`roles/workstation/molecule/{macos,linux}/tests
 docs/PR_APPROVAL_PROCESS.md line 190 uses dead target `make test-molecule-scenario`;
 docs/UTM_MACOS_SETUP.md references dead targets `molecule-test-macos-utm`/`molecule-test-macos`;
 docs/TESTING.md pytest addopts block still stale.
+
+## 2026-12-16 - Fixed stale pytest addopts block in docs/TESTING.md
+**Learning:** `pyproject.toml` `[tool.pytest.ini_options]` addopts are now
+`--strict-markers --strict-config --verbose`; no pytest-cov/pytest-html in the dev group, so
+TESTING.md's old `--cov=...`/`--html=reports/...` block was wrong (fixed). `[tool.coverage.run]`
+does exist in pyproject (source `roles`, omit tests), so the Coverage section stays, but no
+HTML/XML reports are produced. Still open (findings): docs/1PASSWORD_SECURITY.md references
+nonexistent molecule scenario tests; docs/PR_APPROVAL_PROCESS.md uses dead target
+`make test-molecule-scenario`; docs/UTM_MACOS_SETUP.md references dead molecule targets;
+README "Security & Secrets Management" still describes a `~/.env` file + `opload` workflow while
+AGENTS.md mandates the single `op inject` in playbooks/secrets.yml.
