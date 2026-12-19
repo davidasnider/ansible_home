@@ -1,9 +1,8 @@
-"""Static tests for the op verification guard in local-linux-packages.yml.
+"""Static tests for the op verification in local-linux-packages.yml.
 
-The apt install task already guarantees 1password-cli is present, so the
-post-install `op --version` verification only adds value right after a fresh
-install. A cheap pre-install `which op` check lets idempotent runs skip the
-redundant verification subshell (same pattern as the gh/pulumi guards).
+The `op --version` verification must stay unconditional: the apt install task
+uses `state: present`, which does not upgrade an existing package, so a host
+with an outdated op must still hit the minimum-version security check.
 
 Run with: uv run pytest tests/test_linux_workstation_tasks.py
 """
@@ -27,36 +26,22 @@ def _op_block():
     )
 
 
-def test_op_precheck_runs_before_apt_install():
-    block_tasks = _op_block()["block"]
-    names = [t.get("name") for t in block_tasks]
-    pre_idx = names.index("Check if op is already installed")
-    install_idx = names.index("Install 1Password CLI and update cache")
-    assert pre_idx < install_idx, (
-        "the `which op` pre-check must run before the apt install task, "
-        "otherwise a fresh install would look already-installed and skip verification"
-    )
-
-
-def test_op_verification_is_guarded_by_precheck():
+def test_op_verification_is_unconditional():
     block_tasks = _op_block()["block"]
     verify = next(
         t for t in block_tasks if t.get("name") == "Verify 1Password CLI installation and version"
     )
-    assert verify.get("when") == "workstation_op_check_linux.rc != 0", (
-        "verification must be skipped when op was already on PATH before install"
+    assert verify.get("when") is None, (
+        "verification must run on every pass so the minimum-version security "
+        "check also covers hosts that already had an outdated op"
     )
 
 
-def test_op_precheck_is_safe_when_missing():
+def test_op_version_check_enforces_minimum_version():
     block_tasks = _op_block()["block"]
-    precheck = next(
-        t for t in block_tasks if t.get("name") == "Check if op is already installed"
+    validate = next(
+        t for t in block_tasks if t.get("name") == "Validate 1Password CLI version meets security requirements"
     )
-    assert precheck["ansible.builtin.command"] == "which op"
-    assert precheck.get("failed_when") is False, (
-        "the pre-check must not fail the play when op is absent"
-    )
-    assert precheck.get("changed_when") is False, (
-        "the pre-check must never report a change"
+    assert validate["ansible.builtin.fail"] is not None, (
+        "the version validation task must fail the play when op < 2.0.0"
     )

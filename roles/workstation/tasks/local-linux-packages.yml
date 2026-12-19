@@ -154,12 +154,6 @@
 - name: Download and install 1Password CLI
   when: not workstation_optimized_base_check.stat.exists
   block:
-    - name: Check if op is already installed
-      ansible.builtin.command: which op
-      register: workstation_op_check_linux
-      failed_when: false
-      changed_when: false
-
     - name: Check if GPG keyring already exists
       ansible.builtin.stat:
         path: /usr/share/keyrings/1password-archive-keyring.gpg
@@ -245,13 +239,11 @@
       delay: 5
 
     - name: Verify 1Password CLI installation and version
-      # ⚡ Bolt: Skip redundant op verification when the 1Password CLI is already
-      # installed (on PATH), matching the gh/pulumi pattern; it still verifies
-      # right after a fresh install.
+      # Verification stays unconditional so the minimum-version security check
+      # below also runs on hosts that already had an (possibly outdated) op.
       ansible.builtin.command: op --version
       register: workstation_op_version_linux
       changed_when: false
-      when: workstation_op_check_linux.rc != 0
 
     - name: Validate 1Password CLI version meets security requirements
       ansible.builtin.fail:
