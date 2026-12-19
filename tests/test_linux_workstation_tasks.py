@@ -42,6 +42,7 @@ def test_op_version_check_enforces_minimum_version():
     validate = next(
         t for t in block_tasks if t.get("name") == "Validate 1Password CLI version meets security requirements"
     )
-    assert validate["ansible.builtin.fail"] is not None, (
-        "the version validation task must fail the play when op < 2.0.0"
-    )
+    assert "ansible.builtin.fail" in validate
+    conditions = " ".join(validate["when"])
+    assert "workstation_op_version_linux.stdout" in conditions
+    assert "< 2" in conditions

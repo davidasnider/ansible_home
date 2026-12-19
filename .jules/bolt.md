@@ -78,6 +78,6 @@
 **Learning:** The accepted Linux fix (#320) only covered `roles/workstation/tasks/local-linux-packages.yml`; the Mac path in `local-mac.yml` still ran an unguarded `gh --version` after the bulk homebrew install. The same pre-check + rc-guard pattern now applies there (pinned by tests/test_mac_workstation_tasks.py). The Linux `op --version` verification inside the 1Password block (guarded only by `workstation_optimized_base_check`) is another un-guarded verification left for a future run.
 **Action:** When applying an accepted pattern to one platform/file, check the sibling file for the same redundancy — but only do ONE per run.
 
-## 2026-12-19 - Linux op verification guard completed
-**Learning:** The un-guarded `op --version` verification in the 1Password block of local-linux-packages.yml (flagged as "left for a future run" on 2026-12-15) is now guarded by a `which op` pre-check (`workstation_op_check_linux.rc != 0`), pinned by tests/test_linux_workstation_tasks.py. The companion version-fail task stays safe: it is already guarded by `stdout is defined`, which is undefined when the verify task skips.
-**Action:** Do not re-add an op verification guard on Linux; remaining un-guarded verifications should be found by grepping for `--version` tasks without an rc-based `when`.
+## 2026-12-19 - Linux op verification intentionally left unguarded
+**Learning:** The `op --version` verification in the 1Password block of local-linux-packages.yml must stay unconditional. The apt task uses `state: present` (no upgrade), so a host with an outdated `op` still needs the minimum-version security check on every run. Pinned by tests/test_linux_workstation_tasks.py.
+**Action:** Do not add an rc-based `when` guard to this verification.
