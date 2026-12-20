@@ -239,6 +239,8 @@
       delay: 5
 
     - name: Verify 1Password CLI installation and version
+      # Verification stays unconditional so the minimum-version security check
+      # below also runs on hosts that already had an (possibly outdated) op.
       ansible.builtin.command: op --version
       register: workstation_op_version_linux
       changed_when: false
