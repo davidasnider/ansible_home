@@ -75,12 +75,14 @@ uv run molecule destroy -s default
 ```
 
 ### Coverage Testing
+Coverage is configured in `pyproject.toml` (`[tool.coverage.run]`, source `roles/`), but no coverage
+plugin is installed and the Makefile has no coverage target, so no HTML report is produced:
 ```bash
-# Generate coverage reports
-make test-coverage
+# Run the pytest suite (what `make test-pytest` does)
+uv run pytest tests/
 
-# View HTML coverage report
-open htmlcov/index.html
+# Remove stale coverage and test artifacts
+make clean-test
 ```
 
 ## Test Structure
