@@ -46,3 +46,16 @@ nonexistent molecule scenario tests; docs/PR_APPROVAL_PROCESS.md uses dead targe
 `make test-molecule-scenario`; docs/UTM_MACOS_SETUP.md references dead molecule targets;
 README "Security & Secrets Management" still describes a `~/.env` file + `opload` workflow while
 AGENTS.md mandates the single `op inject` in playbooks/secrets.yml.
+
+## 2026-12-21 - Removed dead `make test-coverage` from docs/TESTING.md
+**Learning:** The Makefile has no `test-coverage`, `htmlcov/` or coverage target at all, and
+pyproject.toml's dev group has no pytest-cov/coverage dependency (only `[tool.coverage.run]`
+config), so any doc telling readers to generate an HTML coverage report is wrong. TESTING.md's
+"Coverage Testing" section now says so explicitly and points at `uv run pytest tests/`.
+Still open (findings): docs/PR_APPROVAL_PROCESS.md lines 190-217 use dead targets
+`make test-molecule-scenario SCENARIO=default` and `make test-coverage`; docs/UTM_MACOS_SETUP.md
+lines 85-100 use dead targets `make molecule-test-macos-utm`, `make utm-vm-start/-status/-stop`
+and `make molecule-test-macos`; TESTING.md "Test Scenarios" still lists linux/idempotence/macos
+scenarios and a scenario tree with `default/tests/test_default.py` that do not exist. The README's
+`~/.env` + `opload` description is actually accurate (roles/workstation/tasks/zshrc-mac and
+zshrc-linux define `opload` and validate `$HOME/.env`) — do not "fix" it.
