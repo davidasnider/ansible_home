@@ -4,7 +4,7 @@ This document provides guidelines and instructions for AI agents to effectively 
 
 ## 1. Project Overview
 
-This is an Ansible project that automates the setup and configuration of a local development environment on macOS and Linux. The goal is to use Ansible to install software, manage system settings, and enforce security best practices in a consistent and reproducible way.
+This is an Ansible project that sets up macOS and Linux workstations and Raspberry Pi hosts. The goal is to use Ansible to install software, manage system settings, and enforce security best practices in a consistent and reproducible way.
 
 ## 2. Core Principles
 
@@ -14,8 +14,8 @@ When making changes to this repository, please adhere to the following principle
 - **Use the Makefile**: The `Makefile` contains all necessary commands for setup, testing, and validation. Use `make` targets instead of running commands manually.
 - **Dependencies are Managed**: All Python dependencies are managed with uv and are defined in `pyproject.toml`. The project requires **Python 3.12+**. Do not use `pip` directly.
 - **Validate Before Committing**: Always run the relevant tests (e.g., `make test`) to ensure your changes are correct and do not break existing functionality before creating a pull request.
-- **Secrets Come From 1Password, Once**: Only pull passwords and other secrets from 1Password, and only in the single `op inject` call in `playbooks/secrets.yml` (imported first in `site.yml`), so a full run needs one approval prompt. Never add `community.general.onepassword` lookups, `op read` calls or other secret fetches in roles or other playbooks. To add a secret, add its `op://` reference to `secrets.yml`, publish it as a localhost fact, and read it elsewhere via `hostvars['localhost']`.
-- **Sign Your Commits**: All commits must be GPG signed ($SSH_SIGNING_KEY$). A pre-commit hook is in place to enforce this.
+- **Secrets Come From 1Password, Once**: Only pull passwords and other secrets from 1Password, and only in the single `op inject` call in `playbooks/secrets.yml` (imported first in `site.yml`), so a full run needs one approval prompt. Never add `community.general.onepassword` lookups, `op read` calls or other secret fetches in roles or other playbooks. To add a secret, add its `op://` reference to `secrets.yml`, publish it as a localhost fact, and read it elsewhere via `hostvars['localhost']`. This rule covers Ansible runs; the only exception is the existing `opload` shell function in `roles/workstation/tasks/zshrc-mac` and `zshrc-linux`, which the user runs by hand to load `~/.env`.
+- **Sign Your Commits**: All commits must be signed. Signing uses an SSH key held in 1Password (`gpg.format=ssh`, `commit.gpgsign=true`, set by `roles/workstation/tasks/setup-git.yml`). No pre-commit hook checks this, so an unsigned commit is not caught locally.
 
 ## 3. Environment Setup
 

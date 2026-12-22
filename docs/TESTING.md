@@ -1,37 +1,26 @@
 # Testing Documentation
 
-This document describes the comprehensive testing infrastructure for the ansible_home project using Molecule and pytest.
+This document describes how the ansible_home project is tested.
 
 ## Overview
 
 The testing suite includes:
-- **Molecule** for testing Ansible roles across different environments
-- **Testinfra** for infrastructure testing
-- **pytest** for test execution and coverage reporting
-- **ansible-lint** for code quality assurance
-- **CI/CD integration** with GitHub Actions
+- **pre-commit** and **ansible-lint** for formatting, secret scanning and code quality
+- **Playbook syntax checks** with `ansible-playbook --syntax-check`
+- **pytest** for the Python scripts, the Pulumi code and static checks on the playbooks and roles
+- **Molecule** for running a small converge and idempotence check in a container
+
+CI runs the linting, secret scanning and syntax checks. It does not run pytest or Molecule, so run
+those locally.
 
 ## Test Scenarios
 
-### 1. Default Scenario (`default`)
-- **Purpose**: General testing with Ubuntu and CentOS containers
-- **Platforms**: Ubuntu 22.04, CentOS 8
-- **Focus**: Basic functionality and cross-distribution compatibility
+Molecule has one scenario, `default`, for the `workstation` role:
+- **Platform**: Ubuntu 22.04 in Docker
+- **Focus**: Creates basic directories, Git settings and the allowed signers file, then checks that a
+  second run changes nothing. It does not apply the `workstation` role itself.
 
-### 2. Linux Scenario (`linux`)
-- **Purpose**: Comprehensive Linux testing across multiple distributions
-- **Platforms**: Ubuntu 20.04, Ubuntu 22.04, Debian 11
-- **Focus**: Linux-specific functionality and package management
-
-### 3. Idempotence Scenario (`idempotence`)
-- **Purpose**: Verify that Ansible tasks are idempotent
-- **Platforms**: Ubuntu 22.04
-- **Focus**: Ensuring tasks don't make unnecessary changes on repeat runs
-
-### 4. macOS Scenario (`macos`)
-- **Purpose**: Test macOS-specific functionality
-- **Driver**: Delegated (requires macOS environment)
-- **Focus**: Homebrew, 1Password integration, macOS-specific configurations
+There is no automated macOS test.
 
 ## Running Tests
 
@@ -43,11 +32,8 @@ make dev-setup
 
 ### Quick Testing
 ```bash
-# Run linting and basic tests
+# Run linting, the playbook syntax check and pytest
 make test
-
-# Run all tests including coverage
-make test-all
 ```
 
 ### Molecule Scenarios
@@ -67,8 +53,8 @@ uv run molecule create -s default
 # Run playbook
 uv run molecule converge -s default
 
-# Run tests
-uv run molecule verify -s default
+# Check that a second run changes nothing
+uv run molecule idempotence -s default
 
 # Destroy test environment
 uv run molecule destroy -s default
@@ -89,46 +75,21 @@ make clean-test
 
 ```
 roles/workstation/molecule/
-├── default/                 # Default test scenario
-│   ├── molecule.yml        # Molecule configuration
-│   ├── converge.yml        # Test playbook
-│   ├── prepare.yml         # Environment preparation
-│   └── tests/
-│       └── test_default.py # Test cases
-├── linux/                  # Linux-specific tests
-├── idempotence/             # Idempotency tests
-└── macos/                   # macOS-specific tests
+└── default/                 # The only scenario
+    ├── molecule.yml        # Molecule configuration
+    ├── converge.yml        # Test playbook
+    └── prepare.yml         # Environment preparation
+tests/                       # pytest suite
 ```
 
 ## Test Categories
 
-### Infrastructure Tests
-- Directory creation and permissions
-- File existence and content verification
-- Service status and configuration
-- Package installation verification
-- Pulumi infrastructure code unit testing using `pulumi.runtime.Mocks` (`tests/test_infrastructure_pulumi.py`)
-
-
-### Infrastructure as Code (Pulumi) Tests
-- Validation of Pulumi infrastructure code using `pytest` and `pulumi.runtime.Mocks`
-- Property tests verify resource attributes (e.g., Repository and BranchProtection settings) without performing actual deployments
-
-### Security Tests
-- SSH configuration validation
-- Git security settings verification
-- File permission checks
-- Cryptographic key validation
-- Subprocess isolation and in-process module reloading testing (e.g., verifying `GITHUB_TOKEN` requirement)
-
-### Idempotency Tests
-- Configuration stability across runs
-- No unnecessary changes detection
-- State consistency verification
-
-### Platform-Specific Tests
-- **Linux**: Package managers, systemd services, shell configurations
-- **macOS**: Homebrew packages, 1Password integration, macOS applications
+The pytest suite in `tests/` covers:
+- **Python scripts**: `scripts/check_updates.py`
+- **Pulumi code**: Checks resource attributes such as the Repository and BranchProtection settings with
+  `pulumi.runtime.Mocks`, without deploying anything
+- **Playbooks and roles**: Static checks on the YAML, such as `get_url` timeouts, SSH host key checking
+  and how secrets are fetched
 
 ## CI/CD Integration
 
@@ -169,20 +130,15 @@ addopts = [
 ## Writing New Tests
 
 ### Test File Structure
+Put new tests in `tests/`:
 ```python
-"""Test cases for specific functionality."""
+"""Tests for a specific piece of functionality."""
 
-import os
-import testinfra.utils.ansible_runner
 
-testinfra_hosts = testinfra.utils.ansible_runner.AnsibleRunner(
-    os.environ['MOLECULE_INVENTORY_FILE']
-).get_hosts('target_group')
-
-def test_functionality(host):
-    """Test specific functionality."""
-    # Test implementation
-    assert condition, "Error message"
+def test_functionality():
+    """Describe the behavior being checked."""
+    result = 1 + 1
+    assert result == 2, "Explain what went wrong"
 ```
 
 ### Test Guidelines
@@ -206,9 +162,9 @@ newgrp docker
 
 #### Molecule Container Issues
 ```bash
-# Clean up containers and volumes
-make clean-test
-docker system prune -f
+# Remove the scenario's containers
+cd roles/workstation
+uv run molecule destroy -s default
 ```
 
 #### Test Failures
@@ -232,7 +188,6 @@ docker logs <container_name>
 ### Test Optimization
 - Use `pre_build_image: true` for faster container startup
 - Cache Python dependencies in CI/CD
-- Run scenarios in parallel where possible
 - Use smaller base images when appropriate
 
 ### Resource Requirements
