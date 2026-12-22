@@ -22,11 +22,12 @@
     cache_valid_time: 86400
 
 - name: Set up authorized keys for the remote user
+  # ⚡ Bolt: authorized_key accepts multiple newline-separated keys in a single
+  # `key` value, so pass all keys at once instead of one module invocation per key.
   ansible.posix.authorized_key:
     user: "{{ ansible_user | default(lookup('env', 'USER')) }}"
     state: present
-    key: "{{ item }}"
-  loop: "{{ raspberry_pi_authorized_keys }}"
+    key: "{{ raspberry_pi_authorized_keys | join('\n') }}"
 
 - name: Query current effective sshd configuration
   # 🛡️ Sentinel: Run before the config edits below so we can detect which spelling of the
