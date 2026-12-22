@@ -25,7 +25,7 @@ fi
 
 # 3. Verify PR Status via GitHub CLI
 echo "🔍 Checking PR status for branch: $CURRENT_BRANCH..."
-PR_STATE=$(gh pr view --json state --jq .state 2>/dev/null || echo "UNKNOWN")
+read -r PR_STATE PR_NUMBER <<< "$(gh pr view --json state,number --jq '"\(.state) \(.number)"' 2>/dev/null || echo "UNKNOWN 0")"
 
 if [ "$PR_STATE" != "MERGED" ]; then
     echo "⚠️ Warning: PR for '$CURRENT_BRANCH' is not merged yet (State: $PR_STATE)."
@@ -33,7 +33,25 @@ if [ "$PR_STATE" != "MERGED" ]; then
     exit 1
 fi
 
-# 4. Perform Cleanup
+# 4. Safety Check: Every local commit must be part of the merged PR.
+# Squash merges never put the branch's own commits on main, so compare with the
+# PR's head instead. A bot may have rebased the PR, which changes commit IDs, so
+# git cherry compares by content. It skips merge commits, so those must match by ID.
+# Runs before switching branches so a failure changes nothing.
+echo "🔍 Verifying '$CURRENT_BRANCH' has no commits missing from PR #$PR_NUMBER..."
+git fetch origin "refs/pull/$PR_NUMBER/head"
+PR_HEAD=$(git rev-parse FETCH_HEAD)
+MISSING_COMMITS=$(git cherry "$PR_HEAD" HEAD | sed -n 's/^+ //p')
+MISSING_MERGES=$(git rev-list --merges "$PR_HEAD..HEAD")
+if [ -n "$MISSING_COMMITS$MISSING_MERGES" ]; then
+    echo "❌ Error: Branch '$CURRENT_BRANCH' has commit(s) that are not in the merged PR:"
+    # Unquoted on purpose: one argument per commit ID
+    git log --no-walk --oneline $MISSING_COMMITS $MISSING_MERGES
+    echo "Aborting cleanup to avoid deleting unmerged or unpushed work."
+    exit 1
+fi
+
+# 5. Perform Cleanup
 echo "🚀 PR is merged. Starting cleanup..."
 
 echo "➡️ Switching to main..."
@@ -48,26 +66,9 @@ fi
 echo "📥 Pulling latest changes and pruning remotes..."
 git pull --prune origin main
 
-# 5. Safety Check: Verify no unique commits on the feature branch
-echo "🔍 Verifying '$CURRENT_BRANCH' has no commits unique to main/origin-main..."
-if git show-ref --verify --quiet refs/remotes/origin/main; then
-    UNIQUE_COMMITS=$(git rev-list --count "origin/main..$CURRENT_BRANCH")
-    BASE_REF="origin/main"
-else
-    # Fallback to local main if origin/main isn't available
-    UNIQUE_COMMITS=$(git rev-list --count "main..$CURRENT_BRANCH")
-    BASE_REF="main"
-fi
-
-if [ "$UNIQUE_COMMITS" -ne 0 ]; then
-    echo "❌ Error: Branch '$CURRENT_BRANCH' still has $UNIQUE_COMMITS commit(s) not in $BASE_REF."
-    echo "Aborting cleanup to avoid deleting unmerged or unpushed work."
-    git log --oneline "$BASE_REF..$CURRENT_BRANCH"
-    exit 1
-fi
-
 echo "🗑 Deleting local branch: $CURRENT_BRANCH..."
-git branch -d -- "$CURRENT_BRANCH"
+# -D because git cannot see that a squash-merged branch is merged; step 4 checked it.
+git branch -D -- "$CURRENT_BRANCH"
 
 echo "🔄 Syncing dependencies..."
 if command -v uv >/dev/null 2>&1; then

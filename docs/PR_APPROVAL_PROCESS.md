@@ -1,7 +1,7 @@
 # Pull Request Approval Process
 
 ## Overview
-This repository enforces strict quality gates through automated testing before any code can be merged to the main branch. All Pull Requests must pass comprehensive Molecule tests and receive manual approval.
+Changes reach the main branch through Pull Requests, which must pass the automated checks below and receive one approving review.
 
 ## 🛡️ Branch Protection Rules (Managed by Pulumi)
 
@@ -10,22 +10,14 @@ The `main` branch is protected with the following requirements configured in `in
 ### Required Status Checks
 All of the following automated checks must pass before a PR can be approved:
 
-#### Core Molecule Testing Suite
-- ✅ **Lint Ansible Code** - Ansible-lint validation across all roles
-- ✅ **Molecule Test - default** - Cross-platform testing (Ubuntu, Debian)
-- ✅ **Molecule Test - linux** - Linux-specific functionality testing
-- ✅ **Molecule Test - idempotence** - Ensures tasks don't make unnecessary changes
-- ✅ **All Molecule Tests** - Aggregate status of all test scenarios
+- **Ansible Linting** - `ansible-lint` across all roles
+- **Pre-commit Checks** - All pre-commit hooks
+- **Secret Scanning** - `detect-secrets` against the committed baseline
+- **Ansible Syntax Check** - `ansible-playbook --syntax-check` on `site.yml`
+- **Dependency Review** - Review of dependency changes
+- **PR Gatekeeper** - Looks for the `ready-to-merge` label
 
-#### Coverage & Quality
-- ✅ **Test Coverage Report** - Test coverage analysis and reporting
-
-#### Legacy Checks (if configured)
-- 📝 Ansible Linting
-- 🔒 Pre-commit Checks
-- 🔍 Secret Scanning
-- ✅ Ansible Syntax Check
-- 📦 Dependency Review
+CI does not run pytest or Molecule. Run `make test` locally before opening a PR.
 
 ### Review Requirements
 - **Required Approving Reviews**: 1 approving review minimum
@@ -34,8 +26,8 @@ All of the following automated checks must pass before a PR can be approved:
 - **Conversation Resolution**: All PR conversations must be resolved before merge
 
 ### Additional Protections
-- **Require 'ready-to-merge' Label**: The PR Gatekeeper CI check requires the `ready-to-merge` label to pass.
-- **Require Signed Commits**: `true` - All commits must be GPG signed
+- **'ready-to-merge' Label**: The PR Gatekeeper check only warns when the label is missing. Adding the label to a PR opened by the repository owner or Dependabot triggers automatic approval and squash auto-merge once the checks pass.
+- **Require Signed Commits**: `true` - All commits must be signed
 - **Require Linear History**: `true` - No merge commits, only squash/rebase
 - **Allow Force Pushes**: `false` - Force pushes to main branch are blocked
 - **Allow Deletions**: `false` - Main branch cannot be deleted
@@ -53,50 +45,18 @@ git push origin feature/your-feature-name
 ### 2. Open Pull Request
 When you open a PR to `main`, the following happens automatically:
 
-1. **GitHub Actions Triggered**: The Molecule testing workflow starts
-2. **Test Matrix Execution**: Multiple test scenarios run in parallel:
-   - Linting validation
-   - Default cross-platform tests
-   - Linux-specific tests
-   - Idempotency verification
-   - Coverage analysis
+1. **GitHub Actions Triggered**: The `CI & Quality Checks` workflow starts
+2. **Checks Run in Parallel**: Each required status check listed above runs as its own job
 
 ### 3. Status Check Monitoring
-Monitor the PR status checks in the GitHub UI:
+Monitor the PR status checks in the GitHub UI, or from the command line:
 
-```
-🟡 Lint Ansible Code - In Progress
-🟡 Molecule Test - default - Queued
-🟡 Molecule Test - linux - Queued
-🟡 Molecule Test - idempotence - Queued
-🟡 All Molecule Tests - Pending
+```bash
+gh pr checks
 ```
 
 ### 4. Test Results
-Tests will complete with one of these states:
-
-#### ✅ All Tests Pass
-```
-✅ Lint Ansible Code - Passed
-✅ Molecule Test - default - Passed
-✅ Molecule Test - linux - Passed
-✅ Molecule Test - idempotence - Passed
-✅ All Molecule Tests - Passed
-✅ Test Coverage Report - Passed
-```
-
-**PR Status**: ✅ Ready for review and approval
-
-#### ❌ Tests Fail
-```
-✅ Lint Ansible Code - Passed
-❌ Molecule Test - default - Failed
-🟡 Molecule Test - linux - Cancelled
-🟡 Molecule Test - idempotence - Cancelled
-❌ All Molecule Tests - Failed
-```
-
-**PR Status**: ❌ Cannot be approved until tests pass
+The PR can only merge when every required check has passed.
 
 ### 5. Manual Review & Approval
 Once all automated tests pass:
@@ -118,7 +78,6 @@ After approval and all checks passing:
 2. **Merge Method**: Choose from:
    - **Squash and Merge** (recommended) - Clean commit history
    - **Rebase and Merge** - Preserve individual commits
-   - **Create Merge Commit** - Traditional merge approach
 
 3. **Automatic Cleanup**: Branch is automatically deleted after merge
 
@@ -147,12 +106,12 @@ branch_protection = github.BranchProtection(
     required_status_checks=github.BranchProtectionRequiredStatusCheckArgs(
         strict=True,
         contexts=[
-            "Lint Ansible Code",
-            "Molecule Test - default",
-            "Molecule Test - linux",
-            "Molecule Test - idempotence",
-            "All Molecule Tests",
-            "Test Coverage Report",
+            "Ansible Linting",
+            "Pre-commit Checks",
+            "Secret Scanning",
+            "Ansible Syntax Check",
+            "Dependency Review",
+            "PR Gatekeeper",
         ],
     ),
     # ... other settings
@@ -168,30 +127,19 @@ To modify branch protection:
 
 ## 📊 Testing Infrastructure
 
-### Test Scenarios
-- **default**: Cross-platform compatibility (Ubuntu, Debian)
-- **linux**: Linux-specific package management and services
-- **idempotence**: Ensures Ansible tasks are idempotent
-- **macos**: macOS-specific testing (when available)
-
-### Coverage Requirements
-- Minimum test coverage thresholds enforced
-- HTML and XML coverage reports generated
-- Coverage trends tracked over time
-
 ### Local Testing
 Run tests locally before pushing:
 
 ```bash
-# Run all tests
+# Run linting, the playbook syntax check and pytest
 make test
 
-# Run specific scenario
-make test-molecule-scenario SCENARIO=default
-
-# Run with coverage
-make test-coverage
+# Run the Molecule scenario (needs Docker)
+cd roles/workstation
+uv run molecule test -s default
 ```
+
+See [TESTING.md](TESTING.md) for details.
 
 ## 🔍 Troubleshooting Failed Checks
 
@@ -206,25 +154,4 @@ uv run ansible-lint roles/
 # Debug specific test scenario
 cd roles/workstation
 uv run molecule test -s default --debug
-
-# Check test logs
-uv run molecule verify -s default
 ```
-
-### Coverage Issues
-```bash
-# Generate local coverage report
-make test-coverage
-open htmlcov/index.html
-```
-
-## 📈 Continuous Improvement
-
-The testing infrastructure is continuously improved:
-
-- New test scenarios added as the codebase grows
-- Coverage requirements adjusted based on project needs
-- Performance optimizations for faster CI/CD cycles
-- Integration with additional quality tools
-
-This process ensures that all code merged to main meets the highest quality standards while maintaining the ability to move quickly and safely.

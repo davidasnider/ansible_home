@@ -42,13 +42,9 @@ The SSH configuration has been enhanced with:
 - **Host key verification**: Strict checking enabled
 - **Agent security**: Forward agent disabled, identities-only mode
 
-### 4. Pre-commit Security Hooks
+### 4. Pre-commit Hooks
 
-Automated security validation includes:
-
-- **Commit signature verification**: Ensures all commits are properly signed
-- **SSH key permission checks**: Validates private key permissions (600)
-- **Allowed signers validation**: Verifies format of allowed_signers file
+The `detect-secrets` hook scans for committed secrets. No hook checks commit signatures, SSH key permissions or the `allowed_signers` file; use the commands under "Security Verification" for signatures and signers.
 
 ## 🔑 Key Management Procedures
 
@@ -131,16 +127,14 @@ cat ~/.ssh/allowed_signers
 
 ### Pre-commit Hook Testing
 
-Test security hooks manually:
+Run the hooks manually:
 
 ```bash
 # Run all pre-commit hooks
 pre-commit run --all-files
 
-# Run security hooks only
-pre-commit run verify-commit-signature
-pre-commit run check-ssh-key-permissions
-pre-commit run validate-allowed-signers
+# Run only the secret scan
+pre-commit run detect-secrets --all-files
 ```
 
 ## 🚨 Security Requirements
