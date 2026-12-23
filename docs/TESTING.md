@@ -102,8 +102,7 @@ The `.github/workflows/ci.yml` workflow:
 4. **Dependencies**: Automated dependency review.
 
 Ansible Linting, Pre-commit Checks and Ansible Syntax Check install the versions in `uv.lock`, so they fail
-if `pyproject.toml` changes without an updated lock file. The hook environments for pre-commit are cached.
-The nightly full validation saves that cache on `main`, where every pull request can read it.
+if `pyproject.toml` changes without an updated lock file.
 
 The `.github/workflows/auto-merge.yml` workflow approves a PR and turns on auto-merge when it has the
 `ready-to-merge` label. See [PR_APPROVAL_PROCESS.md](PR_APPROVAL_PROCESS.md).

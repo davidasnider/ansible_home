@@ -53,19 +53,9 @@ jobs:
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
 
     - name: Set up Python 3.12
-      id: python
       uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
       with:
         python-version: '3.12'
-
-    # PRs can only read caches saved on their own branch or on main. The nightly Full Validation run
-    # saves this one on main, so keep the key the same in both workflows.
-    # The key has the exact Python version because the cached environments point at that interpreter.
-    - name: Cache pre-commit hook environments
-      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-      with:
-        path: ~/.cache/pre-commit
-        key: pre-commit-${{ runner.os }}-py${{ steps.python.outputs.python-version }}-${{ hashFiles('.pre-commit-config.yaml') }}
 
     - name: Install pre-commit
       run: |
