@@ -36,6 +36,7 @@ cd roles/workstation && uv run molecule test -s default   # Docker: converge + i
 ## Automated Testing
 
 - **Pre-commit**: Fast formatting checks (~10s)
-- **CI Pipeline**: Runs ansible-lint, pre-commit, secret scanning, a playbook syntax check and dependency review on every PR. It does not run pytest or Molecule; pytest only runs in a local `make test`
+- **CI Pipeline**: Runs ansible-lint, pre-commit, secret scanning, a playbook syntax check and dependency review on every PR. It does not run pytest or Molecule on PRs
+- **Nightly**: The Full Validation workflow runs `make test` (including pytest) on `main` and opens an issue on failure
 - **Status checks**: Required before merge
 - **File transfers**: Use Ansible roles/playbooks to move files from this repository to any target machine; do not copy them manually

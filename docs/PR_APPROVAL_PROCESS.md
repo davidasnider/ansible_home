@@ -17,7 +17,8 @@ All of the following automated checks must pass before a PR can be approved:
 - **Dependency Review** - Review of dependency changes
 - **PR Gatekeeper** - Looks for the `ready-to-merge` label
 
-CI does not run pytest or Molecule. Run `make test` locally before opening a PR.
+CI does not run pytest or Molecule on PRs. Run `make test` locally before opening a PR. A nightly
+workflow also runs `make test` on `main`.
 
 ### Review Requirements
 - **Required Approving Reviews**: 1 approving review minimum

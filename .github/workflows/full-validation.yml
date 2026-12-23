@@ -1,0 +1,82 @@
+name: Full Validation
+
+# Runs the whole local suite (`make test`) against one named commit every night.
+# Repository variables that turn parts off, without a code change:
+#   CI_NIGHTLY_VALIDATION=false  skips the nightly run
+#   CI_REPORT_ISSUES=false       stops failures from opening issues
+
+on:
+  schedule:
+    - cron: '30 9 * * *'
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: Commit, branch or tag to validate (default is the head of the selected branch)
+        required: false
+        default: ''
+  pull_request:
+    branches: [main]
+    paths: [.github/workflows/full-validation.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Full Suite
+    if: github.event_name != 'schedule' || vars.CI_NIGHTLY_VALIDATION != 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
+      with:
+        ref: ${{ inputs.revision || github.sha }}
+        persist-credentials: false
+
+    - name: Record the tested commit
+      run: echo "Tested commit $(git rev-parse HEAD)" | tee -a "$GITHUB_STEP_SUMMARY"
+
+    - name: Set up Python 3.12
+      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      with:
+        python-version: '3.12'
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install uv
+        uv sync --locked
+
+    - name: Run the full suite
+      run: make test
+
+  report:
+    name: Report Validation Result
+    needs: validate
+    # Only for the head of main: a manual run of another revision says nothing about main.
+    if: >-
+      always() && needs.validate.result != 'skipped' &&
+      github.event_name != 'pull_request' && github.ref == 'refs/heads/main' &&
+      !inputs.revision && vars.CI_REPORT_ISSUES != 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
+      with:
+        persist-credentials: false
+
+    - name: Update the failure issue
+      run: python3 scripts/report_scheduled_result.py
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        GH_REPO: ${{ github.repository }}
+        REPORT_WORKFLOW: ${{ github.workflow }}
+        REPORT_RESULT: ${{ needs.validate.result }}
+        REPORT_SHA: ${{ github.sha }}
+        REPORT_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        REPORT_ASSIGNEE: ${{ github.repository_owner }}
