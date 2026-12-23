@@ -8,8 +8,16 @@ on:
   issue_comment:
     types: [created]
 
+# Only review requests share a group, so that a new request replaces a running one. Any other comment
+# gets a group of its own. Without that, the review's own comment would cancel the review.
+# Keep this condition the same as the job's `if` below.
 concurrency:
-  group: claude-review-${{ github.event.issue.number }}
+  group: >-
+    claude-review-${{ github.event.issue.number }}-${{
+    github.event.issue.pull_request &&
+    contains(github.event.comment.body, '@claude review') &&
+    (github.event.comment.user.login == github.repository_owner ||
+    github.event.comment.user.login == 'sniderbot') && 'review' || github.run_id }}
   cancel-in-progress: true
 
 jobs:
