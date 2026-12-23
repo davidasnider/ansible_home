@@ -81,3 +81,7 @@
 ## 2026-12-19 - Linux op verification intentionally left unguarded
 **Learning:** The `op --version` verification in the 1Password block of local-linux-packages.yml must stay unconditional. The apt task uses `state: present` (no upgrade), so a host with an outdated `op` still needs the minimum-version security check on every run. Pinned by tests/test_linux_workstation_tasks.py.
 **Action:** Do not add an rc-based `when` guard to this verification.
+
+## 2026-12-22 - authorized_key accepts multiple keys in one call
+**Learning:** `ansible.posix.authorized_key` splits its `key` value on newlines (blank lines and comments are skipped), so a loop of one module invocation per SSH key can be replaced by a single task with `key: "{{ list | join('\n') }}"`. Each looped invocation is a full Python module run on the remote host over SSH. Note `ansible.builtin.systemd` does NOT accept a list (exactly one unit), so service loops cannot be consolidated the same way.
+**Action:** When a role loops `authorized_key` (or another module whose string parameter supports newline-separated values), join the list into one task instead of looping. Pinned by tests/test_raspberry_pi_role.py.
