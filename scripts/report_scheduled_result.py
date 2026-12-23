@@ -13,18 +13,18 @@ def gh(*args):
     return subprocess.run(["gh", *args], check=True, capture_output=True, text=True).stdout.strip()
 
 
-def find_issue(title):
+def find_issue(repo, title):
     # Only issues opened by the workflow token count: anyone can open an issue on a public repo.
+    # Uses the REST API because `gh issue list --author app/github-actions` did not find them.
     issues = json.loads(gh(
-        "issue", "list", "--state", "open", "--author", "app/github-actions",
-        "--limit", "200", "--json", "number,title",
+        "api", f"repos/{repo}/issues?state=open&creator=github-actions%5Bbot%5D&per_page=100",
     ))
     return next((str(issue["number"]) for issue in issues if issue["title"] == title), None)
 
 
 def report(workflow, result, sha, run_url, repo, assignee, detail=""):
     title = f"Scheduled workflow failing: {workflow}"
-    issue = find_issue(title)
+    issue = find_issue(repo, title)
 
     if result == "success":
         if issue is None:
