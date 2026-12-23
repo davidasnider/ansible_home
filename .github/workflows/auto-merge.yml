@@ -9,6 +9,12 @@ on:
     types: [opened, synchronize, reopened, labeled, unlabeled]
     branches: [main]
 
+# Runs for one PR queue instead of overlapping, so a quick label then unlabel cannot leave
+# auto-merge on after the cancel job has already run. The newest event runs last.
+concurrency:
+  group: auto-merge-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
 permissions: {}
 
 jobs:
