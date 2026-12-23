@@ -151,7 +151,7 @@ Status: **agreed on 2026-12-23**.
 | PR feedback, required checks, p90 | 48 s | 30 s or less |
 | Open to merge, p50 and p90 | 7.7 h and 15.4 h | Report only |
 
-- **Feedback**: 30 s needs dependency caching in Ansible Linting, Ansible Syntax Check and Pre-commit
+- **Feedback**: this needs faster installs in Ansible Linting, Ansible Syntax Check and Pre-commit
   Checks. The estimates below replay the 76 measured commits with shorter steps.
 - **Open to merge**: this mostly measures the wait for a person to add the label, which CI changes do
   not affect. Report it before and after, even if it does not move.
@@ -162,3 +162,30 @@ Status: **agreed on 2026-12-23**.
 | Ansible installs cut to 5 s in both jobs | 23 s | 33 s |
 | Also pre-commit's install cut to 2 s | 22 s | 29 s |
 | Also its hook run cut to 4 s | 21 s | 27 s |
+
+## Results
+
+### Installing with uv (#352)
+
+Measured on 2026-12-23, as five re-runs of each setup. **The median time to the last required check fell
+from 49 s to 36 s. The 30 s target is not met yet.**
+
+| Time to the last required check | Median | Slowest | Each re-run |
+| --- | ---: | ---: | --- |
+| Before (run 51411396324) | 49 s | 52 s | 47, 52, 46, 49, 49 s |
+| After (run 51415263795) | 36 s | 46 s | 28, 36, 28, 46, 39 s |
+
+| Job, median run time | Before | After |
+| --- | ---: | ---: |
+| Ansible Linting | 38 s | 17 s |
+| Ansible Syntax Check | 34 s | 11 s |
+| Pre-commit Checks | 16 s | 15 s |
+| Secret Scanning | 9 s | 11 s |
+| Dependency Review | 5 s | 5 s |
+
+- **The rest is mostly waiting**: in the three "after" runs over 30 s, the last job to finish started 19 to
+  23 s after the run did. In the other two it started after 11 to 12 s.
+- **Caching pre-commit's hooks was tried and removed**: with the cache (run 51414250429) the median was 28 s
+  and the slowest run 46 s. That lower median came from shorter waits, because Pre-commit Checks never
+  finished last. In one of the five runs without the cache it did, and a cache would have saved about 7 s.
+- **Five runs cannot show a p90**: check the target against normal PRs once enough have run.
