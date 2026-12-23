@@ -113,3 +113,6 @@ dmypy.json
 .gemini/
 gha-creds-*.json
 .ansible/
+
+# macOS
+.DS_Store
