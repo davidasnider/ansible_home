@@ -127,8 +127,8 @@ Measure both setups on the same day, against the same `main`:
 2. Push the workflow change as the next commit, before `main` moves, and collect the same number.
 3. Compare the medians, not single runs.
 
-Rerunning an old commit is not a fair comparison. CI tests a PR merged with the current `main`, and
-these jobs install unpinned packages, so install times change from day to day.
+The first step can also be a same-day re-run of a merged PR whose content matches `main`. Older runs are not
+a fair comparison: their content differs, and install times change from day to day.
 
 Single runs also vary with nothing changed. These are the six runs of one commit,
 `94f8a30d2a38bb33c3e97a841fc2129ce276f064` (#340):

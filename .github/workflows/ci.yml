@@ -33,13 +33,15 @@ jobs:
       with:
         python-version: '3.12'
 
+    # uv installs the versions in uv.lock, the same as a local `make test`. It takes about 2 seconds
+    # without a cache, so there is none to go stale.
     - name: Install dependencies
       run: |
-        python -m pip install --upgrade pip
-        pip install ansible ansible-lint
+        pip install uv
+        uv sync --locked
 
     - name: Run ansible-lint
-      run: ansible-lint roles/
+      run: uv run --no-sync ansible-lint roles/
 
   pre-commit:
     name: Pre-commit Checks
@@ -51,17 +53,27 @@ jobs:
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
 
     - name: Set up Python 3.12
+      id: python
       uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
       with:
         python-version: '3.12'
 
+    # PRs can only read caches saved on their own branch or on main. The nightly Full Validation run
+    # saves this one on main, so keep the key the same in both workflows.
+    # The key has the exact Python version because the cached environments point at that interpreter.
+    - name: Cache pre-commit hook environments
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.cache/pre-commit
+        key: pre-commit-${{ runner.os }}-py${{ steps.python.outputs.python-version }}-${{ hashFiles('.pre-commit-config.yaml') }}
+
     - name: Install pre-commit
       run: |
-        python -m pip install --upgrade pip
-        pip install pre-commit
+        pip install uv
+        uv sync --locked --only-group dev
 
     - name: Run pre-commit
-      run: pre-commit run --all-files
+      run: uv run --no-sync pre-commit run --all-files
 
   secret-scanning:
     name: Secret Scanning
@@ -108,12 +120,12 @@ jobs:
 
     - name: Install Ansible
       run: |
-        python -m pip install --upgrade pip
-        pip install ansible
+        pip install uv
+        uv sync --locked --no-dev
 
     - name: Check playbook syntax
       run: |
-        ansible-playbook --syntax-check -i inventory/hosts.yml site.yml
+        uv run --no-sync ansible-playbook --syntax-check -i inventory/hosts.yml site.yml
 
 
 
