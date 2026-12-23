@@ -13,6 +13,8 @@ jobs:
   check-updates:
     name: Check for remote_homeassistant updates
     runs-on: ubuntu-latest
+    outputs:
+      detail: ${{ steps.check.outputs.detail }}
     steps:
       - name: Checkout Code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
@@ -28,6 +30,43 @@ jobs:
           pip install PyYAML
 
       - name: Run update check
-        # Exiting with code 1 here will fail the workflow and automatically
-        # trigger GitHub's native email notification for scheduled run failures.
-        run: python scripts/check_updates.py
+        id: check
+        # Exit code 1 means an update is available, 2 means the check itself broke.
+        # Both fail the job, and the report job turns that into an issue.
+        run: |
+          code=0
+          python scripts/check_updates.py || code=$?
+          case "$code" in
+            0) ;;
+            1) echo "detail=an update is available, see the run log for the versions" >> "$GITHUB_OUTPUT" ;;
+            *) echo "detail=the check itself broke (exit code $code)" >> "$GITHUB_OUTPUT" ;;
+          esac
+          exit "$code"
+
+  report:
+    name: Report Update Check Result
+    needs: check-updates
+    # Set the repository variable CI_REPORT_ISSUES=false to stop failures from opening issues.
+    if: always() && github.ref == 'refs/heads/main' && vars.CI_REPORT_ISSUES != 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
+        with:
+          persist-credentials: false
+
+      - name: Update the failure issue
+        run: python3 scripts/report_scheduled_result.py
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          REPORT_WORKFLOW: ${{ github.workflow }}
+          REPORT_RESULT: ${{ needs.check-updates.result }}
+          REPORT_DETAIL: ${{ needs.check-updates.outputs.detail }}
+          REPORT_SHA: ${{ github.sha }}
+          REPORT_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          REPORT_ASSIGNEE: ${{ github.repository_owner }}

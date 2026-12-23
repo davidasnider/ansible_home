@@ -12,6 +12,10 @@ permissions:
 jobs:
   ansible-lint:
     name: Ansible Linting
+    # Pushes to main already passed this check in an up-to-date PR, and the nightly Full Validation
+    # repeats it. Set the repository variable CI_FULL_ON_PUSH=true to run it on every push again.
+    # Never let this skip on a pull request: GitHub counts a skipped required check as passed.
+    if: github.event_name != 'push' || vars.CI_FULL_ON_PUSH == 'true'
     runs-on: ubuntu-latest
     steps:
     - name: Checkout Code
@@ -32,6 +36,8 @@ jobs:
 
   pre-commit:
     name: Pre-commit Checks
+    # Same rule as ansible-lint above.
+    if: github.event_name != 'push' || vars.CI_FULL_ON_PUSH == 'true'
     runs-on: ubuntu-latest
     steps:
     - name: Checkout Code

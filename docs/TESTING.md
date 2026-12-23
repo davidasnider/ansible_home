@@ -10,8 +10,8 @@ The testing suite includes:
 - **pytest** for the Python scripts, the Pulumi code and static checks on the playbooks and roles
 - **Molecule** for running a small converge and idempotence check in a container
 
-CI runs the linting, secret scanning and syntax checks. It does not run pytest or Molecule, so run
-those locally.
+On PRs, CI runs the linting, secret scanning and syntax checks. It does not run pytest or Molecule, so
+run those locally. A nightly workflow runs `make test`, including pytest, on `main`.
 
 ## Test Scenarios
 
@@ -85,7 +85,7 @@ tests/                       # pytest suite
 ## Test Categories
 
 The pytest suite in `tests/` covers:
-- **Python scripts**: `scripts/check_updates.py`
+- **Python scripts**: `scripts/check_updates.py` and `scripts/report_scheduled_result.py`
 - **Pulumi code**: Checks resource attributes such as the Repository and BranchProtection settings with
   `pulumi.runtime.Mocks`, without deploying anything
 - **Playbooks and roles**: Static checks on the YAML, such as `get_url` timeouts, SSH host key checking
@@ -103,11 +103,30 @@ The `.github/workflows/ci.yml` workflow:
 
 The `.github/workflows/dependency-check.yml` workflow:
 1. Scheduled weekly to run `scripts/check_updates.py`.
-2. Validates whether `remote_homeassistant` and `home_assistant` dependencies are out of date and alerts if they are.
+2. Validates whether `remote_homeassistant` and `home_assistant` dependencies are out of date and opens an issue if they are.
+
+The `.github/workflows/full-validation.yml` workflow:
+1. Runs `make test` every night on the head of `main`, and records the tested commit in the run summary.
+2. Can be started by hand for any commit, branch or tag with the `revision` input.
+
+Both scheduled workflows report through `scripts/report_scheduled_result.py`. It keeps one open issue per
+failing workflow, and closes it when a run passes on the current head of `main`.
 
 ### Workflow Triggers
-- `ci.yml`: Push to `main` branch, pull requests to `main` branch.
+- `ci.yml`: Pull requests to `main` run every check. Pushes to `main` run only the secret scan and the syntax
+  check, because the PR already passed the rest.
+- `full-validation.yml`: Nightly, `workflow_dispatch`, and pull requests that change the workflow itself.
 - `dependency-check.yml`: Weekly schedules and `workflow_dispatch`.
+
+### CI Switches
+
+These repository variables undo a CI change without a code change. None of them is set by default.
+
+| Variable | Effect |
+| --- | --- |
+| `CI_FULL_ON_PUSH=true` | Pushes to `main` run linting and pre-commit again |
+| `CI_NIGHTLY_VALIDATION=false` | Skips the nightly full validation |
+| `CI_REPORT_ISSUES=false` | Stops scheduled failures from opening issues |
 
 ## Test Configuration
 
