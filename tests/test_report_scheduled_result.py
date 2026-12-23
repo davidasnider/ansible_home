@@ -12,6 +12,11 @@ spec.loader.exec_module(reporter)
 TITLE = "Scheduled workflow failing: Nightly"
 
 
+def is_lookup(args):
+    # The creator filter must stay: it is what stops other people's issues from matching.
+    return args[0] == "api" and args[1].startswith("repos/o/r/issues?") and "creator=github-actions%5Bbot%5D" in args[1]
+
+
 @pytest.fixture
 def run_report(monkeypatch):
     def run(result, issues=(), head="abc", detail=""):
@@ -19,13 +24,13 @@ def run_report(monkeypatch):
 
         def fake_gh(*args):
             calls.append(args)
-            if args[:2] == ("issue", "list"):
+            if is_lookup(args):
                 return json.dumps(list(issues))
             return head if args[0] == "api" else ""
 
         monkeypatch.setattr(reporter, "gh", fake_gh)
         reporter.report("Nightly", result, "abc", "https://run", "o/r", "owner", detail)
-        return [call for call in calls if call[:2] != ("issue", "list")]
+        return [call for call in calls if not is_lookup(call)]
 
     return run
 
