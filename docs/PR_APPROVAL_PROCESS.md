@@ -27,7 +27,7 @@ workflow also runs `make test` on `main`.
 - **Conversation Resolution**: All PR conversations must be resolved before merge
 
 ### Additional Protections
-- **'ready-to-merge' Label**: The PR Gatekeeper check only warns when the label is missing. Adding the label to a PR opened by the repository owner or Dependabot triggers automatic approval and squash auto-merge once the checks pass.
+- **'ready-to-merge' Label**: The PR Gatekeeper check only warns when the label is missing. When the repository owner or Dependabot adds the label, the `Auto Merge` workflow approves the PR and turns on squash auto-merge straight away. GitHub then merges it once every required check passes. A push by the owner or Dependabot while the label is set does the same. Removing the label turns auto-merge off, but does not withdraw the approval.
 - **Require Signed Commits**: `true` - All commits must be signed
 - **Require Linear History**: `true` - No merge commits, only squash/rebase
 - **Allow Force Pushes**: `false` - Force pushes to main branch are blocked

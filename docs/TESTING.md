@@ -99,7 +99,10 @@ The `.github/workflows/ci.yml` workflow:
 1. **Lint Stage**: Runs ansible-lint and pre-commit on all roles and files.
 2. **Security**: Runs secret scanning via `detect-secrets`.
 3. **Syntax**: Executes playbook syntax checking (`ansible-playbook --syntax-check`).
-4. **Dependencies**: Automated dependency review and optional automated approvals.
+4. **Dependencies**: Automated dependency review.
+
+The `.github/workflows/auto-merge.yml` workflow approves a PR and turns on auto-merge when it has the
+`ready-to-merge` label. See [PR_APPROVAL_PROCESS.md](PR_APPROVAL_PROCESS.md).
 
 The `.github/workflows/dependency-check.yml` workflow:
 1. Scheduled weekly to run `scripts/check_updates.py`.
@@ -113,8 +116,10 @@ Both scheduled workflows report through `scripts/report_scheduled_result.py`. It
 failing workflow, and closes it when a run passes on the current head of `main`.
 
 ### Workflow Triggers
-- `ci.yml`: Pull requests to `main` run every check. Pushes to `main` run only the secret scan and the syntax
+- `ci.yml`: Pull requests to `main` run every check when they are opened, reopened or pushed to. Adding a
+  label does not run them again, and a new push cancels the run for the previous commit. Pushes to `main` run only the secret scan and the syntax
   check, because the PR already passed the rest.
+- `auto-merge.yml`: Opening, reopening, pushing to or labelling a pull request to `main`.
 - `full-validation.yml`: Nightly, `workflow_dispatch`, and pull requests that change the workflow itself.
 - `dependency-check.yml`: Weekly schedules and `workflow_dispatch`.
 
