@@ -115,7 +115,12 @@ The `.github/workflows/full-validation.yml` workflow:
 1. Runs `make test` every night on the head of `main`, and records the tested commit in the run summary.
 2. Can be started by hand for any commit, branch or tag with the `revision` input.
 
-Both scheduled workflows report through `scripts/report_scheduled_result.py`. It keeps one open issue per
+The `.github/workflows/branch-cleanup.yml` workflow:
+1. Runs daily and deletes branches whose latest commit was merged into `main` by a pull request. It keeps any branch an open
+   pull request uses.
+2. Only lists them when started by hand, unless `dry_run` is unticked.
+
+All three scheduled workflows report through `scripts/report_scheduled_result.py`. It keeps one open issue per
 failing workflow, and closes it when a run passes on the current head of `main`.
 
 ### Workflow Triggers
@@ -125,6 +130,7 @@ failing workflow, and closes it when a run passes on the current head of `main`.
 - `auto-merge.yml`: Opening, reopening, pushing to or labelling a pull request to `main`.
 - `full-validation.yml`: Nightly, `workflow_dispatch`, and pull requests that change the workflow itself.
 - `dependency-check.yml`: Weekly schedules and `workflow_dispatch`.
+- `branch-cleanup.yml`: Daily schedules and `workflow_dispatch`.
 
 ### CI Switches
 
