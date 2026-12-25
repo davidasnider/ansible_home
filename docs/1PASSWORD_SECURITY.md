@@ -224,8 +224,8 @@ The security enhancements are implemented across several components:
 - `roles/workstation/tasks/local-linux-packages.yml`: Linux-specific package installations (including 1Password CLI)
 
 ### Test Coverage
-- `roles/workstation/molecule/macos/tests/test_macos_specific.py`: macOS security tests
-- `roles/workstation/molecule/linux/tests/test_linux_specific.py`: Linux security tests
+- `tests/test_mac_workstation_tasks.py`: static tests for the macOS task file that invokes the security enhancements
+- `tests/test_linux_workstation_tasks.py`: static tests for the Linux package task file that invokes them
 
 ### Security Scripts
 - `~/.local/bin/op-secure`: Enhanced CLI wrapper
