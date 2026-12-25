@@ -59,3 +59,11 @@ and `make molecule-test-macos`; TESTING.md "Test Scenarios" still lists linux/id
 scenarios and a scenario tree with `default/tests/test_default.py` that do not exist. The README's
 `~/.env` + `opload` description is actually accurate (roles/workstation/tasks/zshrc-mac and
 zshrc-linux define `opload` and validate `$HOME/.env`) — do not "fix" it.
+
+## 2026-12-25 - Fixed dead molecule test refs in docs/1PASSWORD_SECURITY.md
+**Learning:** The "Test Coverage" section of docs/1PASSWORD_SECURITY.md pointed at nonexistent
+`roles/workstation/molecule/{macos,linux}/tests/` files; real coverage for the tasks that include
+1password-security.yml (local-mac.yml, local-linux-packages.yml) is the static tests in
+tests/test_mac_workstation_tasks.py and tests/test_linux_workstation_tasks.py. docs/UTM_MACOS_SETUP.md
+no longer exists (earlier journal entries reference it). The pytest suite is small (35 tests), all
+static/structural. Remaining open findings: none confirmed this run.
