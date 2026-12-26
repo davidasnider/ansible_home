@@ -38,3 +38,22 @@ def test_gh_verification_is_guarded_by_precheck():
     assert verify.get("when") == "workstation_gh_check_mac.rc != 0", (
         "verification must be skipped when gh was already on PATH before install"
     )
+
+
+def test_nut_package_joins_bulk_homebrew_install():
+    """nut must ride along in the bulk homebrew task, not a second invocation.
+
+    Each community.general.homebrew call pays full module overhead and spawns
+    brew, so the NUT client package is appended to the bulk install list when
+    workstation_nut_client_enabled is true instead of running as its own task.
+    """
+    tasks = _tasks()
+    bulk = next(
+        t for t in tasks if t.get("name") == "Update Homebrew and install packages"
+    )
+    name_template = bulk["community.general.homebrew"]["name"]
+    assert "['nut']" in name_template, (
+        "the NUT client package must be added to the bulk homebrew install list; "
+        "a separate second community.general.homebrew task would pay full module "
+        "overhead on every run where the NUT client is enabled"
+    )
