@@ -57,3 +57,16 @@ def test_nut_package_joins_bulk_homebrew_install():
         "a separate second community.general.homebrew task would pay full module "
         "overhead on every run where the NUT client is enabled"
     )
+    # Pin the gating: nut must only appear inside a conditional keyed on
+    # workstation_nut_client_enabled, not unconditionally in the base list.
+    assert "['nut'] if workstation_nut_client_enabled" in name_template, (
+        "the nut package must be gated on workstation_nut_client_enabled so it "
+        "is only installed when the NUT client is enabled"
+    )
+    # Pin that no standalone homebrew task installs nut: the bulk task above
+    # must be the only community.general.homebrew task mentioning nut.
+    assert not any(
+        t is not bulk
+        and "nut" in str(t.get("community.general.homebrew", {}).get("name", ""))
+        for t in tasks
+    ), "nut must not have its own homebrew task"
