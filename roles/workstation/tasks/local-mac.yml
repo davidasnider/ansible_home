@@ -93,33 +93,21 @@
   changed_when: false
 
 - name: Update Homebrew and install packages
+  # ⚡ Bolt: the NUT client package joins this bulk install instead of a second
+  # community.general.homebrew task; every invocation pays full module overhead
+  # and spawns brew, so hosts with the NUT client enabled save one whole run.
   community.general.homebrew:
-    name:
-      - gh
-      - htop
-      - macmon
-      - oh-my-posh
-      - uv
-      - pre-commit
-      - pulumi
-      - opencode
-      - imsg
-      - zsh-autocomplete
-      - zsh-autosuggestions
-      - zsh-syntax-highlighting
-      - zsh-history-substring-search
-      - pi-coding-agent
+    name: >-
+      {{ (['gh', 'htop', 'macmon', 'oh-my-posh', 'uv', 'pre-commit', 'pulumi',
+           'opencode', 'imsg', 'zsh-autocomplete', 'zsh-autosuggestions',
+           'zsh-syntax-highlighting', 'zsh-history-substring-search',
+           'pi-coding-agent']
+          + (['nut'] if workstation_nut_client_enabled | default(false) else [])) }}
     state: present
     update_homebrew: "{{ workstation_update_brew }}"
   retries: 3
   delay: 5
   timeout: 300
-
-- name: Install NUT package when NUT client is enabled
-  community.general.homebrew:
-    name: nut
-    state: present
-  when: workstation_nut_client_enabled | default(false)
 
 - name: Verify Homebrew packages installation
   ansible.builtin.command: gh --version
