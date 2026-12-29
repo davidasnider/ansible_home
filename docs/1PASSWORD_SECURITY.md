@@ -91,25 +91,8 @@ op-health-check
 
 ## Configuration
 
-### Security Configuration File
-Location: `~/.config/op/config`
-
-```bash
-# Session timeout (in seconds)
-SESSION_TIMEOUT=1800
-
-# Maximum retry attempts for failed operations
-MAX_RETRIES=3
-
-# Enable secure logging
-ENABLE_LOGGING=true
-
-# Require biometric authentication when available
-REQUIRE_BIOMETRIC=false
-
-# Auto-lock session after inactivity (in seconds)
-AUTO_LOCK_TIMEOUT=3600
-```
+There is no configuration file. The `op-secure` wrapper reads its settings from
+environment variables only, with the defaults below baked into the script.
 
 ### Environment Variables
 - `OP_TIMEOUT`: Override default timeout (default: 30 seconds)
@@ -123,7 +106,6 @@ The security implementation enforces strict file permissions:
 |------|-------------|---------|
 | `~/.config/op/` | 700 | Configuration directory |
 | `~/.config/op/session` | 600 | Session token storage |
-| `~/.config/op/config` | 600 | Security configuration |
 | `~/.config/op/op-secure.log` | 600 | Security operation logs |
 | `/usr/share/keyrings/1password-archive-keyring.gpg` | 644 | GPG keyring (Linux) |
 
