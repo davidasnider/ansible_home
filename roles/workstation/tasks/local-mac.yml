@@ -98,7 +98,7 @@
   # and spawns brew, so hosts with the NUT client enabled save one whole run.
   community.general.homebrew:
     name: >-
-      {{ (['gh', 'htop', 'macmon', 'oh-my-posh', 'uv', 'pre-commit', 'pulumi',
+      {{ (['gh', 'htop', 'macmon', 'mole', 'oh-my-posh', 'uv', 'pre-commit', 'pulumi',
            'opencode', 'imsg', 'zsh-autocomplete', 'zsh-autosuggestions',
            'zsh-syntax-highlighting', 'zsh-history-substring-search',
            'pi-coding-agent']
