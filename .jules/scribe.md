@@ -67,3 +67,14 @@ zshrc-linux define `opload` and validate `$HOME/.env`) — do not "fix" it.
 tests/test_mac_workstation_tasks.py and tests/test_linux_workstation_tasks.py. docs/UTM_MACOS_SETUP.md
 no longer exists (earlier journal entries reference it). The pytest suite is small (35 tests), all
 static/structural. Remaining open findings: none confirmed this run.
+## 2026-12-29 - Removed the phantom ~/.config/op/config from docs/1PASSWORD_SECURITY.md
+**Learning:** `roles/workstation/tasks/1password-security.yml` writes only two scripts
+(`~/.local/bin/op-secure`, `~/.local/bin/op-health-check`) and touches only
+`~/.config/op/session`. The op-secure wrapper's tunables are `OP_TIMEOUT` (30) and
+`OP_MAX_RETRIES` (3); there is no config file, so any doc mentioning `~/.config/op/config`,
+`SESSION_TIMEOUT`, `ENABLE_LOGGING`, `REQUIRE_BIOMETRIC` or `AUTO_LOCK_TIMEOUT` is invented.
+Also note for future runs: the README's "Sudo Password Management" section still claims
+`--ask-become-pass` is how privilege escalation works, but `playbooks/secrets.yml` sets
+`ansible_become_password` from the macOS admin 1Password item and `playbooks/raspberry_pis.yml`
+does the same for the Pis — only Linux controllers actually need the flag. That is a bigger,
+judgement-call edit than Scribe should make; left as a finding.
