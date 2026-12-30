@@ -219,7 +219,7 @@ The current framework structure will extend to support:
 ### Package Management
 - **Homebrew**: Primary package manager with automatic installation
 - **Formulae**: Command-line tools (gh, htop, macmon, mole, nut, oh-my-posh, uv, pre-commit, pulumi, opencode, imsg, zsh-autocomplete, zsh-autosuggestions, zsh-syntax-highlighting, zsh-history-substring-search, pi-coding-agent)
-- **Casks**: GUI applications, command-line utilities, and fonts (1password, 1password-cli, antigravity-cli, iterm2, visual-studio-code, orbstack, rectangle, obsidian, font-meslo-lg-nerd-font)
+- **Casks**: GUI applications, command-line utilities, and fonts (1password, 1password-cli, iterm2, visual-studio-code, orbstack, rectangle, obsidian, font-meslo-lg-nerd-font)
 - **Update Strategy**: Checks last update time, only updates if >24 hours old
 
 ### Key Features
@@ -250,7 +250,6 @@ The current framework structure will extend to support:
 # Homebrew casks
 - 1password
 - 1password-cli
-- antigravity-cli
 - iterm2
 - visual-studio-code
 - orbstack
