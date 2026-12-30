@@ -17,13 +17,10 @@ dev-setup:
 	uv run pre-commit install --hook-type pre-commit --hook-type commit-msg --overwrite
 
 # Testing targets
-.PHONY: test test-all test-lint test-syntax test-pytest clean-test cleanup check-updates
+.PHONY: test test-lint test-syntax test-pytest clean-test cleanup check-updates
 
 test: test-lint test-syntax test-pytest
 	@echo "All tests completed successfully"
-
-test-all: test
-	@echo "Full suite completed"
 
 test-lint:
 	@echo "Running pre-commit formatting checks..."
